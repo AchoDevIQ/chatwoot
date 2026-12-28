@@ -105,6 +105,17 @@
   - Use `components-next/` for message bubbles (the rest is being deprecated)
 - **AI models**: Before adding or changing an OpenAI model in `config/llm.yml` or code, check the deprecations page (https://developers.openai.com/api/docs/deprecations). Do not use a model that has a shutdown date; use the replacement the page recommends. Pick models through `config/llm.yml` and `Llm::FeatureRouter`, not hard-coded names.
 
+## Database Query Safety
+
+- Pass outside values to ActiveRecord as hash conditions or bind parameters (`where(name: value)`, `where('name = ?', value)`). Never interpolate them into `where`, `order`, `joins`, `select`, `pluck` or `Arel.sql`.
+- Permit parameters explicitly with strong params. Don't pass `params` or `permit!` hashes to a query or an update, and cast ids and flags, since a parameter can be an array or a hash.
+- Sort columns and directions come from an allowlist.
+- Escape text used in `LIKE`/`ILIKE` with `sanitize_sql_like`, and limit page sizes.
+- JSONB keys and custom attribute names are outside input too: check them against the defined attributes.
+- Load records through the account (`Current.account.conversations.find(...)`), and check the policy.
+- Treat webhook payloads and arguments chosen by an LLM like any other parameter.
+- Every review follows `REVIEW.md`, including its security checklist
+
 ## Ruby Best Practices
 
 - Use compact `module/class` definitions; avoid nested styles
